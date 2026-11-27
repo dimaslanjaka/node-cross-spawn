@@ -6,7 +6,7 @@ import shebangCommand from 'shebang-command';
 /**
  * @param command
  */
-function readShebang(command) {
+export function readShebang(command) {
   // Read the first 150 bytes from the file
   const size = 150;
   const buffer = Buffer.alloc(size);
@@ -34,3 +34,9 @@ function readShebang(command) {
 }
 
 export default readShebang;
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = readShebang;
+  module.exports.readShebang = readShebang;
+  module.exports.default = readShebang;
+}
