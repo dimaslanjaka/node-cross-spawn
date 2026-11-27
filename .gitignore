@@ -12,3 +12,4 @@ dist/
 tmp/
 .env
 .codebase-memory
+commit*.txt

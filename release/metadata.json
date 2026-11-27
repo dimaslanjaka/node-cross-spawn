@@ -10,12 +10,12 @@
   },
   "/release/cross-spawn.tgz": {
     "integrity": {
-      "sha1": "fd22678eb90c044dd5322efd50627a11f34151dd",
-      "sha256": "KObtMaxcy0nTaUWQlc5n7eeyh3WZTBj+rbnm8b7H8zc=",
-      "md5": "c5e92a58f2dcf01737af49ec5476e646",
-      "sha512": "kBSk8EImHGF8t/+sVF3YhXd6h28Uxy266GS51zCDvaP5t64VCyLdrlRu+bq9Eez9yKZIDVbxcfbfNOGWQJk9zA=="
+      "sha1": "795f01e4767131037e730ec7598f1f993b3a6c91",
+      "sha256": "avQDW1tP5HNF2qh7S5lmL0ZhoSgMsyuk7kJycwy1nNc=",
+      "md5": "f082f859cc6220c31bd710eb1be7137d",
+      "sha512": "8ouc3+oVRrC1RRXbzPdbYaeelJ7A9G/zFdUdf08VnjhsuiR0gxcsmL9mXEoAgpUzXubIkhtJZd/5OQ6m1mKAVQ=="
     },
-    "size": "5072.83 KB"
+    "size": "24.46 KB"
   },
   "/release/cross-spawn-7.0.6.tgz": {
     "integrity": {
@@ -28,11 +28,11 @@
   },
   "/release/cross-spawn-7.0.7.tgz": {
     "integrity": {
-      "sha1": "fd22678eb90c044dd5322efd50627a11f34151dd",
-      "sha256": "KObtMaxcy0nTaUWQlc5n7eeyh3WZTBj+rbnm8b7H8zc=",
-      "md5": "c5e92a58f2dcf01737af49ec5476e646",
-      "sha512": "kBSk8EImHGF8t/+sVF3YhXd6h28Uxy266GS51zCDvaP5t64VCyLdrlRu+bq9Eez9yKZIDVbxcfbfNOGWQJk9zA=="
+      "sha1": "795f01e4767131037e730ec7598f1f993b3a6c91",
+      "sha256": "avQDW1tP5HNF2qh7S5lmL0ZhoSgMsyuk7kJycwy1nNc=",
+      "md5": "f082f859cc6220c31bd710eb1be7137d",
+      "sha512": "8ouc3+oVRrC1RRXbzPdbYaeelJ7A9G/zFdUdf08VnjhsuiR0gxcsmL9mXEoAgpUzXubIkhtJZd/5OQ6m1mKAVQ=="
     },
-    "size": "5072.83 KB"
+    "size": "24.46 KB"
   }
 }
