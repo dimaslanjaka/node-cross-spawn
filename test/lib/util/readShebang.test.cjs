@@ -2,7 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const readShebang = require('../../../src/lib/util/readShebang');
+const { readShebang } = require('../../../src/lib/util/readShebang.js');
 
 describe('readShebang', () => {
   afterEach(() => jest.restoreAllMocks());

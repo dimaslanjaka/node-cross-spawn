@@ -12,4 +12,4 @@ function pathKey(options = {}) {
   );
 }
 
-module.exports = pathKey;
+export default pathKey;

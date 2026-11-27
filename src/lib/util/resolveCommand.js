@@ -1,8 +1,8 @@
 'use strict';
 
-const path = require('path');
-const which = require('which');
-const getPathKey = require('./pathKey');
+import path from 'path';
+import which from 'which';
+import getPathKey from './pathKey.js';
 
 /**
  * @param parsed
@@ -56,4 +56,4 @@ function resolveCommand(parsed) {
   return resolveCommandAttempt(parsed) || resolveCommandAttempt(parsed, true);
 }
 
-module.exports = resolveCommand;
+export default resolveCommand;

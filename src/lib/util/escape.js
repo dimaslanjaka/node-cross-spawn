@@ -50,5 +50,5 @@ function escapeArgument(arg, doubleEscapeMetaChars) {
   return arg;
 }
 
-module.exports.command = escapeCommand;
-module.exports.argument = escapeArgument;
+export const command = escapeCommand;
+export const argument = escapeArgument;

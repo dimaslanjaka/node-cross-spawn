@@ -1,6 +1,6 @@
 import cp from 'node:child_process';
-import * as enoent from './lib/enoent';
-import parse from './lib/parse';
+import * as enoent from './lib/enoent.js';
+import parse from './lib/parse.js';
 
 /**
  * @description

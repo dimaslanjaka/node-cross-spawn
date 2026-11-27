@@ -67,9 +67,4 @@ function verifyENOENTSync(status, parsed) {
   return null;
 }
 
-module.exports = {
-  hookChildProcess,
-  verifyENOENT,
-  verifyENOENTSync,
-  notFoundError
-};
+export { hookChildProcess, verifyENOENT, verifyENOENTSync, notFoundError };

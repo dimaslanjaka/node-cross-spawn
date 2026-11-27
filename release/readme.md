@@ -4,8 +4,8 @@
 | :--- | :--- |
 | 7.0.4 | https://github.com/dimaslanjaka/node-cross-spawn/raw/5a95d17/release/cross-spawn-7.0.4.tgz |
 | 7.0.6 | https://github.com/dimaslanjaka/node-cross-spawn/raw/7e7489e/release/cross-spawn-7.0.6.tgz |
-| 7.0.7 | https://github.com/dimaslanjaka/node-cross-spawn/raw/85a5399/release/cross-spawn-7.0.7.tgz |
-| latest | https://github.com/dimaslanjaka/node-cross-spawn/raw/85a5399/release/cross-spawn.tgz |
+| 7.0.7 | https://github.com/dimaslanjaka/node-cross-spawn/raw/499585b/release/cross-spawn-7.0.7.tgz |
+| latest | https://github.com/dimaslanjaka/node-cross-spawn/raw/499585b/release/cross-spawn.tgz |
 | latest | https://github.com/dimaslanjaka/node-cross-spawn/raw/private/release/cross-spawn.tgz |
 
 use this tarball with `resolutions`:

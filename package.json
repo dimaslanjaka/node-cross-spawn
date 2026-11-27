@@ -43,18 +43,16 @@
     }
   },
   "scripts": {
-    "update:packer": "curl -L https://github.com/dimaslanjaka/nodejs-package-types/raw/main/packer.js > packer.js",
-    "update:ncu": "npx npm-check-updates -u -x jsdom,hexo,deepmerge-ts,chalk,eslint,eslint-plugin-jsdoc --enginesNode --root",
     "lint": "eslint --fix .",
-    "test": "jest --env node --no-cache --runInBand",
-    "test:coverage": "jest --env node --coverage --no-cache --runInBand",
+    "test": "jest --env node --bail=1 --no-cache --runInBand",
+    "test:coverage": "jest --env node --bail=1 --coverage --no-cache --runInBand",
     "pre-release": "npm t && npm run lint",
     "release": "standard-version",
     "clean": "npx -y rimraf tmp dist",
     "post-release": "git push --follow-tags origin HEAD && npm publish",
     "pack": "npx -y tarball-packer --normalize-resolutions",
     "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly --declarationDir dist --declaration --rootDir src",
-    "build:js": "rollup -c",
+    "build:js": "tsup",
     "build": "npm run build:types && npm run build:js",
     "prepare": "husky"
   },
@@ -92,12 +90,11 @@
     "mkdirp": "^3.0.1",
     "prettier": "^3.9.10",
     "rimraf": "^5.0.10",
-    "rollup": "^4.60.4",
-    "rollup-plugin-dts": "^6.4.1",
     "standard-version": "^9.5.0",
     "ts-jest": "^29.1.0",
     "ts-node": "^10.9.2",
     "tslib": "^2.8.1",
+    "tsup": "^9.0.0",
     "typescript": "^6.0.3",
     "upath": "^2.0.1"
   },
@@ -108,8 +105,7 @@
   "resolutions": {
     "@dimaslanjaka/eslint-base-config": "https://github.com/dimaslanjaka/eslint-base-config/raw/814e8e0/release/dimaslanjaka-eslint-base-config.tgz",
     "cross-spawn": "https://github.com/dimaslanjaka/node-cross-spawn/raw/d43c7c893997e8b0e2cf75ce870ac704583ad3b9/release/cross-spawn.tgz",
-    "binary-collections": "https://github.com/dimaslanjaka/bin/raw/5ac1e9905db41c7064fb10cec3526c9d5c074453/releases/bin.tgz",
-    "git-command-helper": "https://github.com/dimaslanjaka/git-command-helper/raw/c20bad2d6f26c83bd6676ebdfe4c49de258153a8/release/git-command-helper.tgz",
+    "binary-collections": "https://github.com/dimaslanjaka/bin/raw/515e99f/releases/bin.tgz",
     "sbg-utility": "https://github.com/dimaslanjaka/static-blog-generator/raw/1ca385787f7287155b547c5b97d5ffd5bcfab482/packages/sbg-utility/release/sbg-utility.tgz",
     "got": "11.8.2"
   }

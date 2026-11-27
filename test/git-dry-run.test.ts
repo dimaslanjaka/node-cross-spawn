@@ -1,7 +1,6 @@
 'use strict';
 
 import { beforeAll, expect, it } from '@jest/globals';
-
 import { describe } from '@jest/globals';
 import cp from '../src';
 

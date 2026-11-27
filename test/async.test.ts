@@ -2,7 +2,7 @@
 
 import * as rimraf from 'rimraf';
 import * as mkdirp from 'mkdirp';
-const pathKey = require('../src/lib/util/pathKey')();
+import pathKey from '../src/lib/util/pathKey.js';
 import crossSpawn from '../src/index';
 
 describe('async', () => {

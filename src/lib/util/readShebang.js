@@ -1,7 +1,7 @@
 'use strict';
 
-const fs = require('fs');
-const shebangCommand = require('shebang-command');
+import fs from 'fs';
+import shebangCommand from 'shebang-command';
 
 /**
  * @param command
@@ -33,4 +33,4 @@ function readShebang(command) {
   return shebangCommand(buffer.toString());
 }
 
-module.exports = readShebang;
+export default readShebang;

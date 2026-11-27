@@ -1,0 +1,131 @@
+name: Node.js Package Test
+concurrency:
+  group: test-${{ github.event_name }}
+  cancel-in-progress: true
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - '**/test*/**'
+      - '**/test*'
+      - '**/src/**'
+env:
+  CI_NODE_VERSION: 24.16.0
+  CI_PYTHON_VERSION: '3.11'
+  ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+  GH_TOKEN: ${{ secrets.ACCESS_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+jobs:
+  ci:
+    name: 🔨 Build, Pack & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🔑 Configure git credentials for GitLab
+        shell: bash
+        run: git config --global url."https://oauth2:${{ secrets.GITLAB_TOKEN
+          }}@gitlab.com/".insteadOf "https://gitlab.com/"
+      - name: ⬇️ Checkout workflow repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+      - name: ⬇️ Setup CI Environment
+        uses: ./.github/actions/setup-environments
+        with:
+          node-version: ${{ env.CI_NODE_VERSION }}
+          python-version: ${{ env.CI_PYTHON_VERSION }}
+          token: ${{ secrets.ACCESS_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+          prefix-cache-key: ${{ runner.os }}-${{ github.event.repository.name }}-
+      - name: 🔨 Build project
+        run: corepack yarn build
+      - name: 📦 Pack project
+        run: corepack yarn pack
+      - name: 🧹 Clean GitHub Actions Cache
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.ACCESS_TOKEN || secrets.GITHUB_TOKEN || github.token }}
+        shell: bash
+        run: npx --legacy-peer-deps -y
+          binary-collections@https://raw.githubusercontent.com/dimaslanjaka/bin/master/releases/bin.tgz
+          clean-github-actions-caches --repo "${{ github.repository }}" --sha
+          "${{ github.sha }}"
+      - name: 🧪 Run tests in test/async.test.ts
+        id: run-test-async-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/async.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/async.test.ts"
+          else
+            echo "Skipping missing test file: test/async.test.ts"
+          fi
+      - name: 🧪 Run tests in test/dist-cjs.test.cjs
+        id: run-test-dist-cjs-test-cjs
+        shell: bash
+        run: >-
+          if [ -f "test/dist-cjs.test.cjs" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/dist-cjs.test.cjs"
+          else
+            echo "Skipping missing test file: test/dist-cjs.test.cjs"
+          fi
+      - name: 🧪 Run tests in test/dist-esm.test.mjs
+        id: run-test-dist-esm-test-mjs
+        shell: bash
+        run: >-
+          if [ -f "test/dist-esm.test.mjs" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/dist-esm.test.mjs"
+          else
+            echo "Skipping missing test file: test/dist-esm.test.mjs"
+          fi
+      - name: 🧪 Run tests in test/dist.test.js
+        id: run-test-dist-test-js
+        shell: bash
+        run: >-
+          if [ -f "test/dist.test.js" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/dist.test.js"
+          else
+            echo "Skipping missing test file: test/dist.test.js"
+          fi
+      - name: 🧪 Run tests in test/dist.test.ts
+        id: run-test-dist-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/dist.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/dist.test.ts"
+          else
+            echo "Skipping missing test file: test/dist.test.ts"
+          fi
+      - name: 🧪 Run tests in test/git-dry-run.test.ts
+        id: run-test-git-dry-run-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/git-dry-run.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/git-dry-run.test.ts"
+          else
+            echo "Skipping missing test file: test/git-dry-run.test.ts"
+          fi
+      - name: 🧪 Run tests in test/index.test.ts
+        id: run-test-index-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/index.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/index.test.ts"
+          else
+            echo "Skipping missing test file: test/index.test.ts"
+          fi
+      - name: 🧪 Run tests in test/lib/util/readShebang.test.cjs
+        id: run-test-lib-util-readShebang-test-cjs
+        shell: bash
+        run: >-
+          if [ -f "test/lib/util/readShebang.test.cjs" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/lib/util/readShebang.test.cjs"
+          else
+            echo "Skipping missing test file: test/lib/util/readShebang.test.cjs"
+          fi
+      - name: 🧪 Run tests in test/validate-tarball.test.ts
+        id: run-test-validate-tarball-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/validate-tarball.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/validate-tarball.test.ts"
+          else
+            echo "Skipping missing test file: test/validate-tarball.test.ts"
+          fi
