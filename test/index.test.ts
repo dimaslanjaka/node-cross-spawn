@@ -149,6 +149,11 @@ methods.forEach((method: any) => {
       const { stdout } = await run(method, 'node', [`${__dirname}/fixtures/echo`].concat(args));
 
       expect(stdout).toBe(args.join('\n'));
+
+      // in windows this test created empty file, delete them if they exist
+      if (fs.existsSync('baz')) fs.unlinkSync('baz');
+      if (fs.existsSync('foo')) fs.unlinkSync('foo');
+      if (fs.existsSync('foz')) fs.unlinkSync('foz');
     });
 
     if (isWin) {
