@@ -38,8 +38,3 @@ fi
 
 # 2. Tarball validation test (CI and local)
 jest --env node --ci validate-tarball.test.ts
-
-# 3. Add release folder to git if it exists (CI and local)
-if [ -d "$root/release" ]; then
-  git add release
-fi
