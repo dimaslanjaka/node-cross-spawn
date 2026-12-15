@@ -1,2 +1,45 @@
-npx lint-staged
-npx jest --env node --no-cache --runInBand validate-tarball.test.ts
+#!/bin/sh
+set -e
+
+# Always run from the repo root (hooks can be triggered from subdirectories)
+cd "$(git rev-parse --show-toplevel)"
+root=$(pwd) # MSYS-style path (/d/...) in Git Bash, safe inside PATH
+
+# Prepend a directory to PATH only if it exists
+add_path() {
+  if [ -d "$1" ]; then
+    case ":$PATH:" in
+      *":$1:"*) ;;
+      *) PATH="$1:$PATH" ;;
+    esac
+  fi
+  return 0
+}
+
+add_path "$root/node_modules/.bin"
+add_path "$root/vendor/bin"
+add_path "$root/.venv/bin"
+add_path "$root/venv/bin"
+add_path "$root/.venv/Scripts"
+add_path "$root/venv/Scripts"
+export PATH
+
+is_ci=0
+if [ -n "$GITHUB_ACTIONS" ] || [ -n "$CI" ]; then
+  is_ci=1
+fi
+
+# 1. Local only: lint staged files
+if [ "$is_ci" -eq 0 ]; then
+  lint-staged
+else
+  echo "CI environment detected — skipping lint-staged"
+fi
+
+# 2. Tarball validation test (CI and local)
+jest --env node --ci validate-tarball.test.ts
+
+# 3. Add release folder to git if it exists (CI and local)
+if [ -d "$root/release" ]; then
+  git add release
+fi
