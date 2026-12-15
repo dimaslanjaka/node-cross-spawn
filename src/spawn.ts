@@ -1,6 +1,43 @@
 import cp from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import * as enoent from './enoent.js';
+import { extendPath } from './util/extend-path.js';
 import parse from './parse.js';
+
+export interface ExtendedSpawnOptions extends cp.SpawnOptions {
+  /**
+   * Prepend project-local executable directories (node_modules/.bin, venv, .venv, vendor/bin)
+   * to PATH for the child process. Defaults to `true`.
+   */
+  extendPath?: boolean;
+  /** Extra directories to prepend to PATH, resolved against `cwd`. */
+  extraPaths?: string[];
+}
+
+/**
+ * Normalize `(args, options)` the same way `parse` does, then apply the extended PATH.
+ * This must happen before `parse`, since command resolution reads `options.env`.
+ */
+function withExtendedPath(
+  args: readonly string[] | cp.SpawnOptions | undefined,
+  options?: ExtendedSpawnOptions
+): [string[], cp.SpawnOptions] {
+  let realArgs: string[] = [];
+  let opts: ExtendedSpawnOptions | undefined = options;
+
+  if (args && !Array.isArray(args)) {
+    opts = args as ExtendedSpawnOptions;
+  } else if (args) {
+    realArgs = args as string[];
+  }
+
+  const { extendPath: enabled = true, extraPaths, ...rest } = opts ?? {};
+  if (!enabled) return [realArgs, rest];
+
+  const cwd = typeof rest.cwd === 'string' ? rest.cwd : rest.cwd instanceof URL ? fileURLToPath(rest.cwd) : undefined;
+
+  return [realArgs, { ...rest, env: extendPath({ cwd, env: rest.env, extraPaths }) }];
+}
 
 /**
  * @description
@@ -11,11 +48,12 @@ import parse from './parse.js';
  */
 export function spawn(
   command: string,
-  args: string[] | cp.SpawnOptions,
-  options?: import('child_process').SpawnOptions
+  args: string[] | ExtendedSpawnOptions,
+  options?: ExtendedSpawnOptions
 ) /*:import('child_process').ChildProcess*/ {
-  // Parse the arguments
-  const parsed = parse(command, args, options);
+  // Extend PATH, then parse the arguments
+  const [realArgs, realOptions] = withExtendedPath(args, options);
+  const parsed = parse(command, realArgs, realOptions);
 
   // Spawn the child process
   const spawned = cp.spawn(parsed.command, parsed.args, parsed.options);
@@ -50,9 +88,10 @@ export type spawnSyncReturn =
  * @param options - Spawn Options.
  * @returns Return Promise.
  */
-export function spawnSync(command: string, args: string[], options?: cp.SpawnOptions): spawnSyncReturn {
-  // Parse the arguments
-  const parsed = parse(command, args, options);
+export function spawnSync(command: string, args: string[], options?: ExtendedSpawnOptions): spawnSyncReturn {
+  // Extend PATH, then parse the arguments
+  const [realArgs, realOptions] = withExtendedPath(args, options);
+  const parsed = parse(command, realArgs, realOptions);
 
   // Spawn the child process
   const result = cp.spawnSync(parsed.command, parsed.args, parsed.options) as spawnSyncReturn;
@@ -78,7 +117,7 @@ export function spawnSync(command: string, args: string[], options?: cp.SpawnOpt
 export function spawnAsync(
   command: string,
   args: string[],
-  options?: import('child_process').SpawnOptions
+  options?: ExtendedSpawnOptions
 ): Promise<{ stdout: string; stderr: string; output: string; error: string | null; err: string | null }> {
   return new Promise((resolve) => {
     let stdout = '';
@@ -94,7 +133,7 @@ export function spawnAsync(
     }
 
     // Capture stderr
-    if (child.stderr && 'on' in child.stdout) {
+    if (child.stderr && 'on' in child.stderr) {
       child.stderr.setEncoding('utf8');
       child.stderr.on('data', (data) => {
         stderr += data;
