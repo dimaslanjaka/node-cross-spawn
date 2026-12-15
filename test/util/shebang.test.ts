@@ -1,8 +1,11 @@
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
-const { readShebang } = require('../../../src/lib/util/readShebang.js');
+import { describe, it, afterEach, jest } from '@jest/globals';
+import assert from 'node:assert/strict';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { readShebang } from '../../src/util/shebang.js';
 
 describe('readShebang', () => {
   afterEach(() => jest.restoreAllMocks());
@@ -10,12 +13,25 @@ describe('readShebang', () => {
   it('should read the shebang command', () => {
     const close = jest.spyOn(fs, 'closeSync');
 
-    expect(readShebang(path.join(__dirname, '../../fixtures/shebang'))).toBe('node');
-    expect(close).toHaveBeenCalledTimes(1);
+    assert.equal(readShebang(path.join(__dirname, '../fixtures/shebang')), 'node');
+    assert.equal(close.mock.calls.length, 1);
+  });
+
+  it('should read the shebang command of a short file without a trailing newline', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cross-spawn-'));
+    const file = path.join(dir, 'shebang');
+
+    try {
+      fs.writeFileSync(file, '#!/usr/bin/env node');
+
+      assert.equal(readShebang(file), 'node');
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('should return null if the file has no shebang', () => {
-    expect(readShebang(path.join(__dirname, '../../fixtures/echo.js'))).toBe(null);
+    assert.equal(readShebang(path.join(__dirname, '../fixtures/echo.js')), null);
   });
 
   it('should close the file descriptor when reading fails, including descriptor zero', () => {
@@ -25,19 +41,20 @@ describe('readShebang', () => {
     });
     const close = jest.spyOn(fs, 'closeSync').mockImplementation(() => {});
 
-    expect(readShebang('command')).toBe(null);
-    expect(close).toHaveBeenCalledTimes(1);
-    expect(close).toHaveBeenCalledWith(0);
+    assert.equal(readShebang('command'), null);
+    assert.equal(close.mock.calls.length, 1);
+    assert.equal(close.mock.calls[0][0], 0);
   });
 
   it('should close the file descriptor when the file is a directory', () => {
     const open = jest.spyOn(fs, 'openSync');
     const close = jest.spyOn(fs, 'closeSync');
 
-    expect(readShebang(__dirname)).toBe(null);
+    assert.equal(readShebang(__dirname), null);
 
     // Opening a directory fails on Windows, but succeeds on other platforms and then reading fails
-    expect(close).toHaveBeenCalledTimes(open.mock.results.filter((result) => result.type === 'return').length);
+    const successOpenCalls = open.mock.calls.filter((call: any) => call.error === undefined);
+    assert.equal(close.mock.calls.length, successOpenCalls.length);
   });
 
   it('should not close a file descriptor when opening fails', () => {
@@ -46,8 +63,8 @@ describe('readShebang', () => {
     });
     const close = jest.spyOn(fs, 'closeSync').mockImplementation(() => {});
 
-    expect(readShebang('command')).toBe(null);
-    expect(close).not.toHaveBeenCalled();
+    assert.equal(readShebang('command'), null);
+    assert.equal(close.mock.calls.length, 0);
   });
 
   it('should return null when closing also fails', () => {
@@ -59,6 +76,6 @@ describe('readShebang', () => {
       throw new Error('close failed');
     });
 
-    expect(readShebang('command')).toBe(null);
+    assert.equal(readShebang('command'), null);
   });
 });

@@ -1,6 +1,6 @@
 import cp from 'node:child_process';
-import * as enoent from './lib/enoent.js';
-import parse from './lib/parse.js';
+import * as enoent from './enoent.js';
+import parse from './parse.js';
 
 /**
  * @description
@@ -58,7 +58,11 @@ export function spawnSync(command: string, args: string[], options?: cp.SpawnOpt
   const result = cp.spawnSync(parsed.command, parsed.args, parsed.options) as spawnSyncReturn;
 
   // Analyze if the command does not exist, see: https://github.com/IndigoUnited/node-cross-spawn/issues/16
-  result.error = result.error || enoent.verifyENOENTSync(result.status, parsed);
+  const error = result.error || enoent.verifyENOENTSync(result.status, parsed);
+
+  if (error) {
+    result.error = error;
+  }
 
   return result;
 }

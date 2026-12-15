@@ -1,21 +1,17 @@
-'use strict';
-
 import fs from 'fs';
 import shebangCommand from 'shebang-command';
 
-/**
- * @param command
- */
-export function readShebang(command) {
+function readShebang(command) {
   // Read the first 150 bytes from the file
   const size = 150;
   const buffer = Buffer.alloc(size);
 
   let fd;
+  let bytesRead = 0;
 
   try {
     fd = fs.openSync(command, 'r');
-    fs.readSync(fd, buffer, 0, size, 0);
+    bytesRead = fs.readSync(fd, buffer, 0, size, 0);
   } catch {
     /* Empty */
   } finally {
@@ -30,9 +26,12 @@ export function readShebang(command) {
   }
 
   // Attempt to extract shebang (null is returned if not a shebang)
-  return shebangCommand(buffer.toString());
+  // Only the bytes that were read are used, otherwise the zeros filling the rest of the buffer would end up in the
+  // command of a file shorter than the buffer without a trailing newline
+  return shebangCommand(buffer.subarray(0, bytesRead).toString());
 }
 
+export { readShebang };
 export default readShebang;
 
 if (typeof module !== 'undefined' && module.exports) {

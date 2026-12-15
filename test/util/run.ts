@@ -1,7 +1,7 @@
 'use strict';
 
 import { ChildProcess, SpawnOptions } from 'child_process';
-import * as spawn from '../../dist/index.cjs';
+import * as spawn from '../../src/index';
 
 function isForceShell(method: string) {
   return /-force-shell$/.test(method);
@@ -30,7 +30,17 @@ function resolveRun(exitCode: number | null, stdout: string | Buffer | null, std
 }
 
 function runSync(command: string, args: string[], options: SpawnOptions | undefined) {
-  const { error, status, stdout, stderr } = spawn.sync!(command, args, options);
+  let result: spawn.spawnSyncReturn;
+  try {
+    result = spawn.sync!(command, args, options);
+  } catch (err: any) {
+    if (err && err.code === 'ERR_INVALID_ARG_VALUE') {
+      return Promise.reject(err) as any;
+    }
+    throw err;
+  }
+
+  const { error, status, stdout, stderr } = result;
 
   if (error) {
     throw error;
@@ -46,7 +56,12 @@ function runSync(command: string, args: string[], options: SpawnOptions | undefi
 }
 
 function runAsync(command: string, args: string[] | SpawnOptions, options: SpawnOptions | undefined) {
-  const cp = spawn.spawn(command, args, options);
+  let cp: ChildProcess;
+  try {
+    cp = spawn.spawn(command, args, options);
+  } catch (err) {
+    return Promise.reject(err);
+  }
 
   const promise = new Promise<spawnResult>((resolve, reject) => {
     let stdout: Buffer | null = null;
@@ -125,7 +140,7 @@ function run(
   command: string,
   args?: string[] | (SpawnOptions & Record<string, any>),
   options?: SpawnOptions & Record<string, any>
-): spawnResult;
+): spawnResult | Promise<spawnResult>;
 
 /**
  * spawner
@@ -156,7 +171,11 @@ function run(
   const finalArgs = Array.isArray(args) ? args : [];
   const finalOptions = args && !Array.isArray(args) ? { ...args, ...options } : options;
 
-  return method === 'sync' ? runSync(command, finalArgs, finalOptions) : runAsync(command, finalArgs, finalOptions);
+  if (method === 'sync') {
+    return runSync(command, finalArgs, finalOptions);
+  } else {
+    return runAsync(command, finalArgs, finalOptions);
+  }
 }
 
 /*

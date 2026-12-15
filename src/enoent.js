@@ -48,7 +48,7 @@ function hookChildProcess(cp, parsed) {
  * @param parsed
  */
 function verifyENOENT(status, parsed) {
-  if (isWin && status === 1 && !parsed.file) {
+  if (isWin && status === 1 && !parsed.commandFile) {
     return notFoundError(parsed.original, 'spawn');
   }
 
@@ -60,7 +60,7 @@ function verifyENOENT(status, parsed) {
  * @param parsed
  */
 function verifyENOENTSync(status, parsed) {
-  if (isWin && status === 1 && !parsed.file) {
+  if (isWin && status === 1 && !parsed.commandFile) {
     return notFoundError(parsed.original, 'spawnSync');
   }
 

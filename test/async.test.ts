@@ -2,11 +2,11 @@
 
 import * as rimraf from 'rimraf';
 import * as mkdirp from 'mkdirp';
-import pathKey from '../src/lib/util/pathKey.js';
+import pathKey from '../src/util/pathKey.js';
 import crossSpawn from '../src/index';
 
 describe('async', () => {
-  const originalPathEnv = process.env[pathKey];
+  const originalPathEnv = process.env[pathKey()];
 
   beforeAll(() => mkdirp.sync(`${__dirname}/tmp`));
 
@@ -14,7 +14,7 @@ describe('async', () => {
 
   afterEach(() => {
     jest.restoreAllMocks();
-    process.env[pathKey] = originalPathEnv;
+    process.env[pathKey()] = originalPathEnv;
   });
 
   it('should have stdout, stderr, and err property', async () => {

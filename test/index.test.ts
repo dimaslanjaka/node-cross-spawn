@@ -93,9 +93,15 @@ methods.forEach((method: any) => {
         fs.readFileSync(`${__dirname}/fixtures/pre_()%!^&;, .bat`)
       );
 
-      const { stdout } = await run(method, `${__dirname}/fixtures/()%!^&;, `);
-
-      expect(stdout!.trim()).toBe('special');
+      if (isWin) {
+        await expect(run(method, `${__dirname}/fixtures/()%!^&;, `)).rejects.toHaveProperty(
+          'code',
+          'ERR_INVALID_ARG_VALUE'
+        );
+      } else {
+        const { stdout } = await run(method, `${__dirname}/fixtures/()%!^&;, `);
+        expect(stdout!.trim()).toBe('special');
+      }
     });
 
     it('should handle empty arguments and arguments with spaces', async () => {
@@ -174,9 +180,12 @@ methods.forEach((method: any) => {
     }
 
     it('should handle commands with names of environment variables', async () => {
-      const { stdout } = await run(method, `${__dirname}/fixtures/%CD%`);
-
-      expect(stdout!.trim()).toBe('special');
+      if (isWin) {
+        await expect(run(method, `${__dirname}/fixtures/%CD%`)).rejects.toHaveProperty('code', 'ERR_INVALID_ARG_VALUE');
+      } else {
+        const { stdout } = await run(method, `${__dirname}/fixtures/%CD%`);
+        expect(stdout!.trim()).toBe('special');
+      }
     });
 
     it('should handle optional spawn optional arguments correctly', async () => {
