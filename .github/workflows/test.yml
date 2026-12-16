@@ -75,6 +75,15 @@ jobs:
           else
             echo "Skipping missing test file: test/dist-esm.test.mjs"
           fi
+      - name: 🧪 Run tests in test/dist.test.cjs
+        id: run-test-dist-test-cjs
+        shell: bash
+        run: >-
+          if [ -f "test/dist.test.cjs" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/dist.test.cjs"
+          else
+            echo "Skipping missing test file: test/dist.test.cjs"
+          fi
       - name: 🧪 Run tests in test/dist.test.js
         id: run-test-dist-test-js
         shell: bash
@@ -83,15 +92,6 @@ jobs:
             yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/dist.test.js"
           else
             echo "Skipping missing test file: test/dist.test.js"
-          fi
-      - name: 🧪 Run tests in test/dist.test.ts
-        id: run-test-dist-test-ts
-        shell: bash
-        run: >-
-          if [ -f "test/dist.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/dist.test.ts"
-          else
-            echo "Skipping missing test file: test/dist.test.ts"
           fi
       - name: 🧪 Run tests in test/git-dry-run.test.ts
         id: run-test-git-dry-run-test-ts
@@ -111,14 +111,68 @@ jobs:
           else
             echo "Skipping missing test file: test/index.test.ts"
           fi
-      - name: 🧪 Run tests in test/lib/util/readShebang.test.cjs
-        id: run-test-lib-util-readShebang-test-cjs
+      - name: 🧪 Run tests in test/require-shape.test.cjs
+        id: run-test-require-shape-test-cjs
         shell: bash
         run: >-
-          if [ -f "test/lib/util/readShebang.test.cjs" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/lib/util/readShebang.test.cjs"
+          if [ -f "test/require-shape.test.cjs" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/require-shape.test.cjs"
           else
-            echo "Skipping missing test file: test/lib/util/readShebang.test.cjs"
+            echo "Skipping missing test file: test/require-shape.test.cjs"
+          fi
+      - name: 🧪 Run tests in test/should-function.test.ts
+        id: run-test-should-function-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/should-function.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/should-function.test.ts"
+          else
+            echo "Skipping missing test file: test/should-function.test.ts"
+          fi
+      - name: 🧪 Run tests in test/spawn.test.ts
+        id: run-test-spawn-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/spawn.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/spawn.test.ts"
+          else
+            echo "Skipping missing test file: test/spawn.test.ts"
+          fi
+      - name: 🧪 Run tests in test/util/command.test.js
+        id: run-test-util-command-test-js
+        shell: bash
+        run: >-
+          if [ -f "test/util/command.test.js" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/util/command.test.js"
+          else
+            echo "Skipping missing test file: test/util/command.test.js"
+          fi
+      - name: 🧪 Run tests in test/util/escape.test.ts
+        id: run-test-util-escape-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/util/escape.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/util/escape.test.ts"
+          else
+            echo "Skipping missing test file: test/util/escape.test.ts"
+          fi
+      - name: 🧪 Run tests in test/util/shebang.test.ts
+        id: run-test-util-shebang-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/util/shebang.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/util/shebang.test.ts"
+          else
+            echo "Skipping missing test file: test/util/shebang.test.ts"
+          fi
+      - name: 🧪 Run tests in test/util/validate.test.ts
+        id: run-test-util-validate-test-ts
+        shell: bash
+        run: >-
+          if [ -f "test/util/validate.test.ts" ]; then
+            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="test/util/validate.test.ts"
+          else
+            echo "Skipping missing test file: test/util/validate.test.ts"
           fi
       - name: 🧪 Run tests in test/validate-tarball.test.ts
         id: run-test-validate-tarball-test-ts
@@ -129,3 +183,9 @@ jobs:
           else
             echo "Skipping missing test file: test/validate-tarball.test.ts"
           fi
+      - name: 📦 Upload Releases Artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: releases
+          path: releases/**/*
+          retention-days: 7

@@ -47,7 +47,16 @@ export default defineConfig({
     index: 'src/index.ts',
     'index-safe': 'src/index-safe.ts',
     spawn: 'src/spawn.ts',
-    types: 'src/types.ts'
+    types: 'src/types.ts',
+    parse: 'src/parse.js',
+    enoent: 'src/enoent.js',
+    'util/command': 'src/util/command.js',
+    'util/escape': 'src/util/escape.js',
+    'util/extend-path': 'src/util/extend-path.js',
+    'util/pathKey': 'src/util/pathKey.js',
+    'util/resolveCommand': 'src/util/resolveCommand.js',
+    'util/shebang': 'src/util/shebang.js',
+    'util/validate': 'src/util/validate.js'
   },
   format: ['cjs', 'esm'],
   dts: {
@@ -55,7 +64,7 @@ export default defineConfig({
     entry: 'src/index.ts'
   },
   splitting: false,
-  sourcemap: true,
+  sourcemap: false,
   clean: true,
   external,
   platform: 'node',
