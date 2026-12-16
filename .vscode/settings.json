@@ -95,13 +95,13 @@
   "editor.formatOnSave": false,
   "code-runner.clearPreviousOutput": true,
   "code-runner.executorMap": {
-    "javascript": "node -r ts-node/register"
+    "typescript": "node -r ts-node/register"
   },
   "code-runner.executorMapByGlob": {
-    "*.test.{ts,js,cjs}": "npm test -- $fileName",
-    "*.test.mjs": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand $fileName"
+    "*.test.{ts,js,cjs}": "node node_modules/jest/bin/jest.js --runInBand --testPathPatterns=\"$fileName\"",
+    "*.test.mjs": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand --testPathPatterns=\"$fileName\""
   },
-  "code-runner.respectShebang": true,
+  "code-runner.respectShebang": false,
   "eslint.useFlatConfig": true,
   "eslint.probe": [
     "astro",
