@@ -29,21 +29,59 @@ if [ -n "$GITHUB_ACTIONS" ] || [ -n "$CI" ]; then
   is_ci=1
 fi
 
-# 1. Local only: lint staged files
+max_bytes=$((10 * 1024 * 1024))
+
+# Prints "<file> (<size> bytes)" for each tarball over the limit.
+# CI: scan tarballs in the working tree. Local: scan staged blobs only.
+find_oversized() {
+  if [ "$is_ci" -eq 1 ]; then
+    for file in release/*.tgz releases/*.tgz; do
+      [ -e "$file" ] || continue
+      size=$(wc -c <"$file")
+      [ "$size" -gt "$max_bytes" ] && echo "$file ($size bytes)"
+    done
+  else
+    git diff --cached --name-only --diff-filter=ACM -- 'release/*.tgz' 'releases/*.tgz' |
+      while IFS= read -r file; do
+        size=$(git cat-file -s ":$file")
+        [ "$size" -gt "$max_bytes" ] && echo "$file ($size bytes)"
+      done
+  fi
+  return 0
+}
+
+# 1. Tarball size check (CI and local)
+oversized=$(find_oversized)
+if [ -n "$oversized" ]; then
+  echo "Error: tarball(s) exceed the 10MB limit:" >&2
+  echo "$oversized" >&2
+  exit 1
+fi
+
+# 2. Local only: merge driver setup (idempotent)
+if [ "$is_ci" -eq 0 ]; then
+  if ! git config --get merge.resolve_hash.driver >/dev/null 2>&1; then
+    git config merge.resolve_hash.name "Resolve generated checksum"
+    git config merge.resolve_hash.driver true
+    echo "[OK] registered resolve_hash merge driver"
+  fi
+fi
+
+# 3. Tarball validation test (CI and local)
+jest --env node --ci validate-tarball.test.ts
+
+# 4. Local only: generate test ci
+if [ "$is_ci" -eq 0 ]; then
+  bcc generate-test-ci
+  git add .github/workflows/test.yml || true
+  git add .github/actions/setup-environments/action.yml || true
+else
+  echo "CI environment detected — skipping test ci generation"
+fi
+
+# 5. Local only: lint staged files
 if [ "$is_ci" -eq 0 ]; then
   lint-staged
 else
   echo "CI environment detected — skipping lint-staged"
-fi
-
-# 2. Tarball validation test (CI and local)
-jest --env node --ci validate-tarball.test.ts
-
-# 3. Local only: generate test ci
-if [ "$is_ci" -eq 0 ]; then
-  bcc generate-test-ci
-  git add .github/workflows/test.yaml || true
-  git add .github/actions/setup-environments/action.yml || true
-else
-  echo "CI environment detected — skipping test ci generation"
 fi
