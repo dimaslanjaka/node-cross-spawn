@@ -1,9 +1,19 @@
 #!/usr/bin/env bash
 
 pkg="binary-collections@https://github.com/dimaslanjaka/bin/raw/515e99f/releases/bin.tgz"
+flags=(--allow-remote=all --legacy-peer-deps -y)
 
 if [[ $# -eq 0 || $1 == -* ]]; then
   set -- binary-collections "$@"
 fi
 
-exec npx --allow-remote=all --legacy-peer-deps -y --package="$pkg" "$@"
+npx "${flags[@]}" --package="$pkg" "$@"
+status=$?
+
+# 0 = success, 130 = Ctrl+C: don't run it again
+if [[ $status -eq 0 || $status -eq 130 ]]; then
+  exit "$status"
+fi
+
+echo "npx failed with exit code $status, retrying with yarn dlx" >&2
+exec yarn dlx -p "$pkg" "$@"
