@@ -38,3 +38,6 @@ fi
 
 # 2. Tarball validation test (CI and local)
 jest --env node --ci validate-tarball.test.ts
+
+# 3. Local only: generate test ci
+bcc generate-test-ci

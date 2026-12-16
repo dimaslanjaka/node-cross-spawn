@@ -1,3 +1,9 @@
 #!/usr/bin/env bash
 
-npx --legacy-peer-deps -y binary-collections@https://raw.githubusercontent.com/dimaslanjaka/bin/master/releases/bin.tgz "$@"
+pkg="binary-collections@https://github.com/dimaslanjaka/bin/raw/515e99f/releases/bin.tgz"
+
+if [[ $# -eq 0 || $1 == -* ]]; then
+  set -- binary-collections "$@"
+fi
+
+exec npx --allow-remote=all --legacy-peer-deps -y --package="$pkg" "$@"

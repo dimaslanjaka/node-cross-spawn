@@ -1,3 +1,12 @@
 @echo off
+setlocal
+set "PKG=binary-collections@https://github.com/dimaslanjaka/bin/raw/515e99f/releases/bin.tgz"
+set "ARG=%~1"
 
-npx --legacy-peer-deps -y binary-collections@https://raw.githubusercontent.com/dimaslanjaka/bin/master/releases/bin.tgz %*
+if not defined ARG goto main
+if "%ARG:~0,1%"=="-" goto main
+
+npx --allow-remote=all --legacy-peer-deps -y --package=%PKG% %*
+
+:main
+npx --allow-remote=all --legacy-peer-deps -y --package=%PKG% binary-collections %*
