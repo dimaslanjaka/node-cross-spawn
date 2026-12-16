@@ -2,11 +2,11 @@
 ## Releases
 | version | tarball url |
 | :--- | :--- |
-| 7.0.4 | https://github.com/dimaslanjaka/node-cross-spawn/raw/5a95d17/release/cross-spawn-7.0.4.tgz |
-| 7.0.6 | https://github.com/dimaslanjaka/node-cross-spawn/raw/7e7489e/release/cross-spawn-7.0.6.tgz |
-| 7.0.7 | https://github.com/dimaslanjaka/node-cross-spawn/raw/709552e/release/cross-spawn-7.0.7.tgz |
-| 8.0.0 | https://github.com/dimaslanjaka/node-cross-spawn/raw/6ad67fc/release/cross-spawn-8.0.0.tgz |
-| latest | https://github.com/dimaslanjaka/node-cross-spawn/raw/6ad67fc/release/cross-spawn.tgz |
+| 7.0.4 | https://github.com/dimaslanjaka/node-cross-spawn/raw/dc4e186/release/cross-spawn-7.0.4.tgz |
+| 7.0.6 | https://github.com/dimaslanjaka/node-cross-spawn/raw/dc4e186/release/cross-spawn-7.0.6.tgz |
+| 7.0.7 | https://github.com/dimaslanjaka/node-cross-spawn/raw/dc4e186/release/cross-spawn-7.0.7.tgz |
+| 8.0.0 | https://github.com/dimaslanjaka/node-cross-spawn/raw/dc4e186/release/cross-spawn-8.0.0.tgz |
+| latest | https://github.com/dimaslanjaka/node-cross-spawn/raw/dc4e186/release/cross-spawn.tgz |
 | latest | https://github.com/dimaslanjaka/node-cross-spawn/raw/private/release/cross-spawn.tgz |
 
 use this tarball with `resolutions`:
