@@ -42,15 +42,18 @@
     },
     "./parse": {
       "import": "./dist/parse.mjs",
-      "require": "./dist/parse.cjs"
+      "require": "./dist/parse.cjs",
+      "types": "./dist/parse.d.ts"
     },
     "./enoent": {
       "import": "./dist/enoent.mjs",
-      "require": "./dist/enoent.cjs"
+      "require": "./dist/enoent.cjs",
+      "types": "./dist/enoent.d.ts"
     },
     "./util/*": {
       "import": "./dist/util/*.mjs",
-      "require": "./dist/util/*.cjs"
+      "require": "./dist/util/*.cjs",
+      "types": "./dist/util/*.d.ts"
     }
   },
   "scripts": {
@@ -67,7 +70,7 @@
     "build:cache": "node scripts/build-cache.cjs",
     "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly --declarationDir dist --declaration --rootDir src",
     "build:js": "tsup",
-    "build": "npm run build:types && npm run build:js",
+    "build": "npm run build:js && npm run build:types",
     "prepare": "husky"
   },
   "dependencies": {

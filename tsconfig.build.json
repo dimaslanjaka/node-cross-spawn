@@ -1,6 +1,6 @@
 {
-    // This is the tsconfig for building the package. It extends the base tsconfig and overrides some options for the build process.
-    "extends": "./tsconfig.json",
+  // This is the tsconfig for building the package. It extends the base tsconfig and overrides some options for the build process.
+  "extends": "./tsconfig.json",
   "compilerOptions": {
     "declaration": false,
     "declarationMap": false,
@@ -9,8 +9,8 @@
     "outDir": "dist",
     "types": ["node"],
     "sourceMap": true,
-    "rootDir": "."
+    "rootDir": ".",
+    "allowJs": true
   },
   "include": ["src/**/*"]
 }
-

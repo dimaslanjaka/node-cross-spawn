@@ -61,7 +61,9 @@ export default defineConfig({
   format: ['cjs', 'esm'],
   dts: {
     resolve: true,
-    entry: 'src/index.ts'
+    entry: {
+      index: 'src/index.ts'
+    }
   },
   splitting: false,
   sourcemap: false,
