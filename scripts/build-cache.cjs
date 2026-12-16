@@ -8,6 +8,8 @@ const srcDir = path.join(projectRoot, 'src');
 const tmpDir = path.join(projectRoot, 'tmp');
 const checksumFile = path.join(tmpDir, '.src-checksum');
 
+const extraFiles = ['tsup.config.ts', 'tsconfig.json', 'tsconfig.build.json', 'tsconfig.dts.json', 'package.json'];
+
 function getSrcChecksum() {
   const files = [];
 
@@ -24,6 +26,14 @@ function getSrcChecksum() {
   }
 
   walk(srcDir);
+
+  for (const file of extraFiles) {
+    const fullPath = path.join(projectRoot, file);
+    if (fs.existsSync(fullPath)) {
+      files.push(fullPath);
+    }
+  }
+
   files.sort();
 
   const hash = crypto.createHash('sha256');
