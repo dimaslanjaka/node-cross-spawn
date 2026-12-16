@@ -51,6 +51,7 @@
     "clean": "npx -y rimraf tmp dist",
     "post-release": "git push --follow-tags origin HEAD && npm publish",
     "pack": "npx -y tarball-packer",
+    "build:cache": "node scripts/build-cache.cjs",
     "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly --declarationDir dist --declaration --rootDir src",
     "build:js": "tsup",
     "build": "npm run build:types && npm run build:js",

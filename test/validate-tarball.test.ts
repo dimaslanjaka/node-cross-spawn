@@ -13,9 +13,8 @@ describe('validate tarball release', () => {
   const targetMjsPath = join(tmpDir, 'cross-spawn-sample.mjs');
 
   beforeAll(() => {
-    // Pack the project into a tarball
-    execSync('yarn run build', { cwd: projectRoot, stdio: 'inherit' });
-    execSync('yarn run pack', { cwd: projectRoot, stdio: 'inherit' });
+    // Pack the project into a tarball (cached unless src/ changed)
+    execSync('yarn run build:cache', { cwd: projectRoot, stdio: 'inherit' });
 
     // Create tmp directory if it doesn't exist
     if (!existsSync(tmpDir)) {
