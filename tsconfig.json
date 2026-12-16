@@ -1,11 +1,12 @@
 {
   // VSCode will use this file to understand how to compile the project
   // and to provide intellisense and other features.
-  "exclude": ["**/dist/**", "**/node_modules/**", "**/tmp/**"],
+  "exclude": ["node_modules", "tmp"],
   "compilerOptions": {
     // Tells TypeScript to read JS files, as
     // normally they are ignored as source files
     "allowJs": true,
+    "checkJs": false,
     // Generate d.ts files
     "declaration": true,
     // This compiler run should
@@ -26,6 +27,7 @@
     "skipLibCheck": true,
     "noImplicitAny": false,
     "strictNullChecks": false,
+    "allowSyntheticDefaultImports": true,
     "tsBuildInfoFile": "tmp/buildInfo.txt",
     "types": ["node", "jest"]
   }
