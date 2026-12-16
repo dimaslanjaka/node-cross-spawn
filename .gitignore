@@ -13,3 +13,4 @@ tmp/
 .env
 .codebase-memory
 commit*.txt
+*.bak*
