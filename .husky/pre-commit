@@ -40,4 +40,10 @@ fi
 jest --env node --ci validate-tarball.test.ts
 
 # 3. Local only: generate test ci
-bcc generate-test-ci
+if [ "$is_ci" -eq 0 ]; then
+  bcc generate-test-ci
+  git add .github/workflows/test.yaml || true
+  git add .github/actions/setup-environments/action.yml || true
+else
+  echo "CI environment detected — skipping test ci generation"
+fi
