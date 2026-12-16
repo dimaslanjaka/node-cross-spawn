@@ -1,0 +1,64 @@
+name: Setup project
+description: Node, Yarn, dependency cache, install and build
+
+inputs:
+  node-version:
+    description: Node.js version
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node-version }}
+        package-manager-cache: false
+
+    # Node 25+ no longer ships Corepack, so install it explicitly
+    - name: 'Enable Yarn'
+      shell: bash
+      env:
+        COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+      run: |
+        npm install --global --force corepack
+        corepack enable
+        corepack prepare yarn@4.18.1 --activate
+        touch yarn.lock
+
+    - name: 'Locate Yarn cache'
+      id: yarn
+      shell: bash
+      run: echo "cache=$(yarn config get cacheFolder)" >> "$GITHUB_OUTPUT"
+
+    - uses: actions/cache@v6
+      with:
+        path: |
+          ${{ steps.yarn.outputs.cache }}
+          **/node_modules
+          tmp/
+          dist/
+          .yarn/
+        key: ${{ runner.os }}-${{ hashFiles('**/package.json',
+          '**/requirements*.txt') }}
+        restore-keys: |
+          ${{ runner.os }}-
+
+    # The first job of a run has nothing to download yet
+    - name: '⬇️ Download release artifacts'
+      uses: actions/download-artifact@v8
+      continue-on-error: true
+      with:
+        name: release-artifacts
+        path: .
+
+    - name: 'Install dependencies'
+      shell: bash
+      run: yarn install
+
+    - name: '🧹 Clean'
+      shell: bash
+      run: yarn clean
+
+    - name: '🏗️ Build'
+      shell: bash
+      run: yarn build

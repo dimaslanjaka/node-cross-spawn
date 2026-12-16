@@ -1,180 +1,125 @@
 name: CI
 
 on:
-  push:
-    paths-ignore:
-      - '**/*.tgz'
-      - '**/*.gz'
-      - '**/release*/**'
-      - '**/dist/**'
-      - '**garbage-collector**'
-      - '**codeql**'
-      - '**/.github/workflows/tester.yml'
-
-  pull_request:
-    types:
-      - closed
-    paths-ignore:
-      - '**/release*/**'
-      - '**/dist/**'
-      - '**/*.tgz'
-      - '**/*.gz'
-      - '**/test*/**'
-
+  workflow_run:
+    workflows: ['Node.js Package Test']
+    types: [completed]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   test:
+    # Manual runs always pass. Triggered runs need a successful test run
+    # from this repository (never run fork code here).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-
+    timeout-minutes: 30
     strategy:
+      # one job at a time, so they don't overwrite the same artifact at once
+      max-parallel: 1
       matrix:
         node-version: ['24', '26']
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      # Node setup + Yarn cache (IMPORTANT)
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup
         with:
           node-version: ${{ matrix.node-version }}
 
-      # Cache heavy folders (node_modules + build outputs)
-      - name: Cache node_modules + build artifacts
-        uses: actions/cache@v4
-        with:
-          path: |
-            **/node_modules
-            **/dist
-            **/tmp
-          key: ${{ runner.os }}-node-${{ matrix.node-version }}-${{ hashFiles('package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-${{ matrix.node-version }}-
-            ${{ runner.os }}-node-
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update && sudo apt-get install -y python3 build-essential make gcc
-          corepack enable
-          corepack prepare yarn@4.18.1 --activate
-          yarn set version 4.18.1
-          touch yarn.lock
-          yarn install
-
-      - name: Lint
+      - name: 'Lint'
+        if: matrix.node-version == '24'
         run: yarn run lint
         continue-on-error: true
 
-      - name: 🧹 Clean
-        run: |
-          yarn clean
-
-      - name: 🏗️ Build
-        run: yarn build
-
-      - name: 🧪 Test
+      - name: '🧪 Test'
+        # Run tests only on manual triggers (workflow_dispatch).
+        # Skipped during workflow_run since test.yml already executed tests.
+        if: github.event_name == 'workflow_dispatch'
         run: yarn test
-        id: test
+
+      - name: '⬆️ Upload release artifacts'
+        # Upload artifacts only on manual triggers (workflow_dispatch).
+        # Skipped during workflow_run since pack job handles artifact building and uploading.
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-artifacts
+          path: |
+            release/
+            releases/
+          overwrite: true
 
   pack:
     needs: test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      - uses: actions/setup-node@v4
+      - uses: ./.github/actions/setup
         with:
           node-version: '24'
 
-      - name: Cache node_modules + build artifacts
-        uses: actions/cache@v4
-        with:
-          path: |
-            **/node_modules
-            **/dist
-            **/tmp
-          key: ${{ runner.os }}-node-24-${{ hashFiles('package.json') }}
-          restore-keys: |
-            ${{ runner.os }}-node-24-
-            ${{ runner.os }}-node-
-
-      - name: Install dependencies
-        run: |
-          sudo apt-get update && sudo apt-get install -y python3 build-essential make gcc
-          corepack enable
-          corepack prepare yarn@4.18.1 --activate
-          yarn set version 4.18.1
-          touch yarn.lock
-          yarn install
-
-      - name: 🧹 Clean
-        run: |
-          yarn clean
-
-      - name: 🏗️ Build
-        run: yarn build
-
-      - name: Pack
+      - name: '📦 Pack'
         run: yarn run pack
-        id: pack
 
-      - name: 🕵️‍♂️ Check for changes in build artifacts
-        id: changes
-        if: ${{ steps.pack.outcome == 'success' }}
-        shell: bash
+      - name: '⬆️ Upload release artifacts'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-artifacts
+          path: |
+            release/
+            releases/
+          overwrite: true
+
+      - name: '🚀 Commit and push changed artifacts'
+        env:
+          BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
         run: |
-          PATHS=( ':(glob)release*/*.tgz' )
-          TRACKED=$(git diff --name-only HEAD -- "${PATHS[@]}" || true)
-          UNTRACKED=$(git ls-files --others --exclude-standard -- "${PATHS[@]}" || true)
-          FILES=$(printf '%s\n%s\n' "$TRACKED" "$UNTRACKED" | sed '/^$/d' | sort -u)
-          if [ -n "$FILES" ]; then
-            echo "Found artifact changes"
-          else
+          if [ -z "$(git status --porcelain -- ':(glob)release*/*.tgz')" ]; then
             echo "No artifact changes detected"
-          fi
-          echo "files<<EOF" >> "$GITHUB_OUTPUT"
-          echo "$FILES" >> "$GITHUB_OUTPUT"
-          echo "EOF" >> "$GITHUB_OUTPUT"
-          if [ -z "$FILES" ]; then
-            echo "files_changed=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "files_changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
-      - name: 👤 Configure git user/email
-        if: steps.changes.outputs.files_changed == 'true'
-        continue-on-error: true
-        run: |
-          git config --global user.name 'github-actions[bot]'
-          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git config --global url.\"https://x-access-token:${{ env.github_token }}@github.com/\".insteadOf \"https://github.com/\"
-
-      - name: ➕ Add build files to git
-        if: steps.changes.outputs.files_changed == 'true'
-        continue-on-error: true
-        run: git add -- release*/ || true
-
-      - name: 🚀 Push changes to remote
-        if: steps.changes.outputs.files_changed == 'true'
-        shell: bash
-        run: |
-          if [ $(git diff --cached --name-only | wc -l) -gt "0" ]; then
-            echo "Staged files and their sizes:"
-            for file in $(git diff --cached --name-only); do
-              if [ -f "$file" ]; then
-                size_bytes=$(stat -c%s "$file")
-                size_mb=$((size_bytes / 1024 / 1024))
-                echo "${size_mb}MB $file"
-                if [ "$size_mb" -gt 30 ]; then
-                  echo "Error: $file exceeds 30MB ($size_mb MB). Aborting push."
-                  tar -tzvf "$file"
-                  exit 1
-                fi
-              fi
-            done
-            git commit -m "chore: update build from ${{ github.event.head_commit.url || 'workflow' }}" \
-                       -m "commit hash: ${{ github.sha }}" \
-                       -m "runner: ${{ github.run_id }}"
-            git push
+          git add -- release*/
+          if git diff --cached --quiet; then
+            echo "Nothing staged"
+            exit 0
           fi
+
+          limit=$((30 * 1024 * 1024))
+          while IFS= read -r -d '' file; do
+            size=$(stat -c%s "$file")
+            echo "$((size / 1024 / 1024))MB $file"
+            if [ "$size" -gt "$limit" ]; then
+              echo "::error file=$file::$file exceeds 30MB. Aborting push."
+              tar -tzvf "$file" || true
+              exit 1
+            fi
+          done < <(git diff --cached --name-only --diff-filter=d -z)
+
+          source_sha=$(git rev-parse HEAD)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit \
+            -m "chore: update build from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$source_sha" \
+            -m "commit hash: $source_sha" \
+            -m "runner: $GITHUB_RUN_ID"
+          git push origin "HEAD:refs/heads/$BRANCH"
