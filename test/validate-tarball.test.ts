@@ -1,61 +1,38 @@
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { execSync } from 'child_process';
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'fs';
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
 import { join, resolve } from 'path';
-import { describe, beforeAll, it, expect } from '@jest/globals';
 
 describe('validate tarball release', () => {
   const projectRoot = resolve(__dirname, '..');
   const tarballPath = join(projectRoot, 'release', 'cross-spawn.tgz');
-  const tmpDir = join(projectRoot, 'tmp', 'test-project');
-  const fixtureCjsPath = join(__dirname, 'fixtures', 'cross-spawn-sample.cjs');
-  const fixtureMjsPath = join(__dirname, 'fixtures', 'cross-spawn-sample.mjs');
-  const targetCjsPath = join(tmpDir, 'cross-spawn-sample.cjs');
-  const targetMjsPath = join(tmpDir, 'cross-spawn-sample.mjs');
+  const fixtures = ['cross-spawn-sample.cjs', 'cross-spawn-sample.mjs'];
+  let tmpDir: string;
+
+  const run = (command: string, cwd: string) => execSync(command, { cwd, stdio: 'inherit' });
 
   beforeAll(() => {
-    // Pack the project into a tarball (cached unless src/ changed)
-    execSync('yarn run build:cache', { cwd: projectRoot, stdio: 'inherit' });
+    run('yarn run build:cache', projectRoot);
 
-    // Create tmp directory if it doesn't exist
-    if (!existsSync(tmpDir)) {
-      mkdirSync(tmpDir, { recursive: true });
+    // Fresh directory outside the project
+    tmpDir = mkdtempSync(join(tmpdir(), 'cross-spawn-test-'));
+    writeFileSync(join(tmpDir, 'package.json'), JSON.stringify({ name: 'test-project', private: true }));
+    run(`npm install "${tarballPath}"`, tmpDir);
+
+    for (const file of fixtures) {
+      copyFileSync(join(__dirname, 'fixtures', file), join(tmpDir, file));
     }
+  }, 120_000);
 
-    // Initialize package.json if it doesn't exist
-    const packageJsonPath = join(tmpDir, 'package.json');
-    if (!existsSync(packageJsonPath)) {
-      writeFileSync(packageJsonPath, JSON.stringify({ name: 'test-project', private: true }, null, 2));
-    }
-
-    // Install the tarball
-    execSync(`npm install ${tarballPath}`, { cwd: tmpDir, stdio: 'inherit' });
-
-    // Copy the test fixtures
-    copyFileSync(fixtureCjsPath, targetCjsPath);
-    copyFileSync(fixtureMjsPath, targetMjsPath);
+  afterAll(() => {
+    if (tmpDir) rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('should execute the cross-spawn sample script successfully', () => {
-    const output = execSync('node cross-spawn-sample.cjs', {
-      cwd: tmpDir,
-      encoding: 'utf8',
-      stdio: 'pipe'
-    });
+  it.each(fixtures)('should execute %s successfully', (file) => {
+    const output = execSync(`node ${file}`, { cwd: tmpDir, encoding: 'utf8' });
 
-    // The script should output a valid PID (parent process ID)
-    const pid = parseInt(output.trim(), 10);
-    expect(pid).toBeGreaterThan(0);
-  });
-
-  it('should execute the cross-spawn sample mjs script successfully', () => {
-    const output = execSync('node cross-spawn-sample.mjs', {
-      cwd: tmpDir,
-      encoding: 'utf8',
-      stdio: 'pipe'
-    });
-
-    // The script should output a valid PID (parent process ID)
-    const pid = parseInt(output.trim(), 10);
-    expect(pid).toBeGreaterThan(0);
+    // The script should print a PID
+    expect(output.trim()).toMatch(/^[1-9]\d*$/);
   });
 });
