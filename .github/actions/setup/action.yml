@@ -28,21 +28,32 @@ runs:
     - name: 'Extend PATH'
       shell: bash
       run: |
-        {
-          echo "${HOME}/.local/bin"
-          echo "${GITHUB_WORKSPACE}/bin"
-          echo "${GITHUB_WORKSPACE}/node_modules/.bin"
+        dirs=(
+          "${HOME}/.local/bin"
+          "${GITHUB_WORKSPACE}/bin"
+          "${GITHUB_WORKSPACE}/node_modules/.bin"
 
           # Python venv
-          echo "${GITHUB_WORKSPACE}/.venv/bin"        # Linux/macOS
-          echo "${GITHUB_WORKSPACE}/.venv/Scripts"    # Windows
+          "${GITHUB_WORKSPACE}/.venv/bin"        # Linux/macOS
+          "${GITHUB_WORKSPACE}/.venv/Scripts"    # Windows
 
           # Composer
-          echo "${GITHUB_WORKSPACE}/vendor/bin"       # project-local (phpunit, phpcs, etc.)
-          echo "${HOME}/.composer/vendor/bin"         # global, older Composer
-          echo "${HOME}/.config/composer/vendor/bin"  # global, XDG (Linux)
-          echo "${APPDATA}/Composer/vendor/bin"       # global, Windows
-        } >> "$GITHUB_PATH"
+          "${GITHUB_WORKSPACE}/vendor/bin"       # project-local (phpunit, phpcs, etc.)
+          "${HOME}/.composer/vendor/bin"         # global, older Composer
+          "${HOME}/.config/composer/vendor/bin"  # global, XDG (Linux)
+          "${APPDATA}/Composer/vendor/bin"       # global, Windows
+        )
+
+        for dir in "${dirs[@]}"; do
+          # skip empty values (e.g. APPDATA on Linux) and missing folders
+          [ -n "$dir" ] && [ -d "$dir" ] || continue
+
+          echo "Adding to PATH: $dir"
+          echo "$dir" >> "$GITHUB_PATH"
+
+          # make regular files and symlinks to files executable
+          find "$dir" -maxdepth 1 \( -type f -o -type l \) -exec chmod +x {} + 2>/dev/null || true
+        done
 
     - name: 'Locate Yarn cache'
       id: yarn
