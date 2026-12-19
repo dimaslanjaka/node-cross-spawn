@@ -459,9 +459,15 @@ methods.forEach((method: any) => {
 
     if (isWin && !isForceShell(method)) {
       it('should NOT spawn a shell for a .exe', async () => {
-        const { stdout } = await run(method, `${__dirname}/fixtures/win-ppid.js`);
+        // The fixture prints: spawned node's process.pid, then its process.ppid (parent).
+        // cross-spawn spawns `node` directly (no cmd.exe shell), so node is a direct child
+        // of the test process: its parent pid equals `process.pid`, not `process.ppid`.
+        const stdout = (await run(method, `${__dirname}/fixtures/win-ppid.js`)).stdout!;
+        const [childPid, childPpid] = stdout.trim().split('\n').map(Number);
 
-        expect(Number(stdout!.trim())).toBe(process.pid);
+        expect(childPid).not.toBe(process.pid); // spawned node's own pid differs from the test process's
+        expect(childPpid).toBe(process.pid); // its parent is the test process
+        expect(childPpid).not.toBe(process.ppid);
       });
     }
 
