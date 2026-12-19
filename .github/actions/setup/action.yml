@@ -25,6 +25,25 @@ runs:
         corepack prepare yarn@4.18.1 --activate
         touch yarn.lock
 
+    - name: 'Extend PATH'
+      shell: bash
+      run: |
+        {
+          echo "${HOME}/.local/bin"
+          echo "${GITHUB_WORKSPACE}/bin"
+          echo "${GITHUB_WORKSPACE}/node_modules/.bin"
+
+          # Python venv
+          echo "${GITHUB_WORKSPACE}/.venv/bin"        # Linux/macOS
+          echo "${GITHUB_WORKSPACE}/.venv/Scripts"    # Windows
+
+          # Composer
+          echo "${GITHUB_WORKSPACE}/vendor/bin"       # project-local (phpunit, phpcs, etc.)
+          echo "${HOME}/.composer/vendor/bin"         # global, older Composer
+          echo "${HOME}/.config/composer/vendor/bin"  # global, XDG (Linux)
+          echo "${APPDATA}/Composer/vendor/bin"       # global, Windows
+        } >> "$GITHUB_PATH"
+
     - name: 'Locate Yarn cache'
       id: yarn
       shell: bash
