@@ -59,6 +59,7 @@ jobs:
           path: |
             release/
             releases/
+            dist/
           overwrite: true
 
   pack:
@@ -87,6 +88,7 @@ jobs:
           path: |
             release/
             releases/
+            dist/
           overwrite: true
 
       - name: '🚀 Commit and push changed artifacts'
