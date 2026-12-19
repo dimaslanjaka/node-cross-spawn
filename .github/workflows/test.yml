@@ -53,7 +53,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/async.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/async.test.ts"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="async.test.ts"
           else
             echo "Skipping missing test file: test/async.test.ts"
           fi
@@ -62,7 +62,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/dist-cjs.test.cjs" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/dist-cjs.test.cjs"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="dist-cjs.test.cjs"
           else
             echo "Skipping missing test file: test/dist-cjs.test.cjs"
           fi
@@ -71,7 +71,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/dist-esm.test.mjs" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/dist-esm.test.mjs"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="dist-esm.test.mjs"
           else
             echo "Skipping missing test file: test/dist-esm.test.mjs"
           fi
@@ -80,7 +80,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/dist.test.cjs" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/dist.test.cjs"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="dist.test.cjs"
           else
             echo "Skipping missing test file: test/dist.test.cjs"
           fi
@@ -89,7 +89,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/dist.test.js" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/dist.test.js"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="dist.test.js"
           else
             echo "Skipping missing test file: test/dist.test.js"
           fi
@@ -98,7 +98,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/git-dry-run.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/git-dry-run.test.ts"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="git-dry-run.test.ts"
           else
             echo "Skipping missing test file: test/git-dry-run.test.ts"
           fi
@@ -107,7 +107,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/index.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/index.test.ts"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="index.test.ts"
           else
             echo "Skipping missing test file: test/index.test.ts"
           fi
@@ -116,7 +116,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/require-shape.test.cjs" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/require-shape.test.cjs"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="require-shape.test.cjs"
           else
             echo "Skipping missing test file: test/require-shape.test.cjs"
           fi
@@ -125,7 +125,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/should-function.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/should-function.test.ts"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="should-function.test.ts"
           else
             echo "Skipping missing test file: test/should-function.test.ts"
           fi
@@ -134,7 +134,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/spawn.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/spawn.test.ts"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="spawn.test.ts"
           else
             echo "Skipping missing test file: test/spawn.test.ts"
           fi
@@ -143,7 +143,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/util/command.test.js" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/util/command.test.js"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="util/command.test.js"
           else
             echo "Skipping missing test file: test/util/command.test.js"
           fi
@@ -152,7 +152,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/util/escape.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/util/escape.test.ts"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="util/escape.test.ts"
           else
             echo "Skipping missing test file: test/util/escape.test.ts"
           fi
@@ -161,7 +161,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/util/shebang.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/util/shebang.test.ts"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="util/shebang.test.ts"
           else
             echo "Skipping missing test file: test/util/shebang.test.ts"
           fi
@@ -170,7 +170,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/util/validate.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/util/validate.test.ts"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="util/validate.test.ts"
           else
             echo "Skipping missing test file: test/util/validate.test.ts"
           fi
@@ -179,14 +179,7 @@ jobs:
         shell: bash
         run: >-
           if [ -f "test/validate-tarball.test.ts" ]; then
-            yarn test --runInBand --testTimeout=120000 --detectOpenHandles --testPathPatterns="test/validate-tarball.test.ts"
+            node node_modules/jest/bin/jest.js --runInBand --forceExit --testTimeout=120000 --detectOpenHandles --bail=1 --testPathPatterns="validate-tarball.test.ts"
           else
             echo "Skipping missing test file: test/validate-tarball.test.ts"
           fi
-      - name: ⬆️ Upload release artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: release-artifacts
-          path: release/
-          retention-days: 1
-          overwrite: true

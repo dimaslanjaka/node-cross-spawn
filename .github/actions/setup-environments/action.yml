@@ -121,7 +121,8 @@ runs:
       run: |-
         corepack enable
         corepack prepare yarn@4.13.0 --activate
-        if [ ! -f .yarnrc.yml ]; then curl -L https://raw.githubusercontent.com/dimaslanjaka/nodejs-package-types/refs/heads/main/.yarnrc-template.yml -o .yarnrc.yml; fi
+        curl -L https://raw.githubusercontent.com/dimaslanjaka/nodejs-package-types/refs/heads/main/.yarnrc-template.yml -o .yarnrc.yml
+        yarn set version 4.13.0
     - name: 🌎 Set environment variables
       id: set-env
       shell: bash

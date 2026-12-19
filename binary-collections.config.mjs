@@ -32,7 +32,7 @@ export default {
           uses: 'actions/upload-artifact@v7',
           with: {
             name: 'release-artifacts',
-            path: ['releases/**/*', 'release/**/*'],
+            path: 'release/\ndist/',
             'retention-days': 1,
             overwrite: true
           }
